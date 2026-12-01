@@ -1,10 +1,10 @@
 """Fixtures shared by all the tests."""
 
-import pytest
-from app import app, db
 import gridfs
 import mongomock.gridfs
+import pytest
 import app as app_module
+from app import app, db
 
 
 @pytest.fixture(name="client")
