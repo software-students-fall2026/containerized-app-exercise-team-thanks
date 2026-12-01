@@ -2,10 +2,18 @@
 
 {% block title %}Search · Tactile{% endblock %}
 
-{% block content %}
-<h1 class="white">Search</h1>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='search.css') }}">
+{% endblock %}
 
-<form class="search-form" action="{{ url_for('search') }}" method="GET">
+{% block content %}
+<a class="studio-back" href="{{ url_for('home') }}">← Back to Studio</a>
+
+<p class="section-label">YOUR SOUND LIBRARY</p>
+<h1 class="search-title">Search Sounds.</h1>
+<p class="subtitle">Explore your recorded sounds and instruments.</p>
+
+<form class="sound-search-form" action="{{ url_for('search') }}" method="GET">
     <input type="text" name="q" placeholder="Name or material" value="{{ text }}">
     <select name="instrument">
         <option value="">All instruments</option>

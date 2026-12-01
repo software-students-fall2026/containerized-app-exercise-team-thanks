@@ -1,0 +1,254 @@
+body {
+    margin: 0;
+    background-color: #f4f1e8;
+    color: #191919;
+    font-family: Arial, sans-serif;
+}
+
+/* Navigation */
+
+.navbar {
+    background-color: #f4f1e8;
+    padding: 24px 6%;
+    border-bottom: 1px solid #d6d3c8;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.navbar a {
+    color: #191919;
+    text-decoration: none;
+}
+
+.navbar .brand {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+
+.navbar form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar input {
+    padding: 13px 15px;
+    background-color: #faf8f2;
+    border: 1px solid #d6d3c8;
+    border-radius: 30px;
+    font-size: 15px;
+}
+
+/* Studio heading */
+
+.page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 6% 60px;
+}
+
+.section-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #68685f;
+    margin-bottom: 12px;
+}
+
+.studio-title {
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 500;
+    letter-spacing: -3px;
+    margin: 0;
+}
+
+.subtitle {
+    color: #68685f;
+}
+
+/* Compact banner */
+
+.studio-banner {
+    display: flex;
+    background-color: #e5dfd1;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 24px 0 32px;
+}
+
+.banner-content {
+    flex: 1;
+    padding: 24px 32px;
+}
+
+.banner-content h2 {
+    font-size: 28px;
+    font-weight: 500;
+    margin: 0 0 8px;
+}
+
+.banner-content p {
+    color: #68685f;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.studio-banner img {
+    width: 30%;
+    height: 180px;
+    object-fit: cover;
+}
+
+/* Buttons */
+
+.btn,
+.navbar button {
+    display: inline-block;
+    background-color: #596442;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn:hover,
+.navbar button:hover {
+    background-color: #454f32;
+}
+
+/* Sounds and composition form */
+
+.sounds-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sounds-heading h2,
+.compositions h2 {
+    font-size: 24px;
+    font-weight: 500;
+}
+
+#composition-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background-color: #e5dfd1;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+}
+
+#composition-form label {
+    font-size: 14px;
+}
+
+#composition-name {
+    flex: 1;
+    min-width: 150px;
+    padding: 12px;
+    border: 1px solid #d6d3c8;
+    border-radius: 8px;
+    background-color: #faf8f2;
+}
+
+/* Sound cards */
+
+.sound-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.sound-card,
+.empty {
+    background-color: #faf8f2;
+    color: #191919;
+    border: 1px solid #d6d3c8;
+    border-radius: 8px;
+    padding: 24px;
+}
+
+.sound-card h2 {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 16px 0 8px;
+}
+
+.sound-card a {
+    color: #191919;
+    text-decoration: none;
+}
+
+.sound-card a:hover {
+    color: #596442;
+}
+
+.sound-card p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.sound-card label {
+    font-size: 12px;
+    color: #68685f;
+    cursor: pointer;
+}
+
+.sound-card input[type="checkbox"] {
+    accent-color: #596442;
+}
+
+.tags li {
+    background-color: #e5dfd1;
+    color: #596442;
+    font-size: 12px;
+    padding: 5px 10px;
+}
+
+/* Saved compositions */
+
+.compositions {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid #d6d3c8;
+}
+
+.compositions .sound-card {
+    margin-bottom: 12px;
+}
+
+.compositions h3 {
+    margin: 0 0 8px;
+    font-weight: 500;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .studio-banner {
+        flex-direction: column;
+    }
+
+    .studio-banner img {
+        width: 100%;
+        height: 140px;
+    }
+
+    .banner-content {
+        padding: 24px;
+    }
+
+    #composition-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sound-grid {
+        grid-template-columns: 1fr;
+    }
+}
