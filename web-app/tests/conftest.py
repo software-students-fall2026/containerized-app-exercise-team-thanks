@@ -24,3 +24,16 @@ def user_id_fixture(client):
     """Ben's id, the same way the app stores it on sounds."""
     assert client
     return str(db.users.find_one({"username": "ben"})["_id"])
+
+@pytest.fixture
+def audio_fs(monkeypatch):
+    import gridfs
+    import mongomock.gridfs
+    import app as app_module
+
+    mongomock.gridfs.enable_gridfs_integration()
+
+    fs = gridfs.GridFS(db)
+    monkeypatch.setattr(app_module, "fs", fs)
+
+    return fs

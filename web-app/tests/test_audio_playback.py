@@ -1,9 +1,7 @@
 from bson import ObjectId
-import app as app_module
 from app import app, db
-import gridfs
-import mongomock.gridfs
-mongomock.gridfs.enable_gridfs_integration()
+
+
 
 
 def test_audio_required_login():
@@ -57,10 +55,8 @@ def test_audio_other_user(client):
 
     assert response.status_code == 404
 
-def test_audio_playback_success(client, user_id):
-    fs = gridfs.GridFS(db)
-    original_fs = app_module.fs
-    app_module.fs = fs
+def test_audio_playback_success(client, user_id, audio_fs):
+    fs = audio_fs
     sound_id = ObjectId()
 
     audio_data = b"fake wav audio data"
@@ -83,12 +79,10 @@ def test_audio_playback_success(client, user_id):
         assert response.mimetype == "audio/wav"
     finally:
         fs.delete(file_id)
-        app_module.fs = original_fs
+        
 
-def test_audio_playback_default_format(client, user_id):
-    fs = gridfs.GridFS(db)
-    original_fs = app_module.fs
-    app_module.fs = fs
+def test_audio_playback_default_format(client, user_id, audio_fs):
+    fs = audio_fs
 
     sound_id = ObjectId()
     audio_data = b"audio without content type"
@@ -109,4 +103,4 @@ def test_audio_playback_default_format(client, user_id):
         assert response.mimetype == "application/octet-stream"
     finally:
         fs.delete(file_id)
-        app_module.fs = original_fs
+        
