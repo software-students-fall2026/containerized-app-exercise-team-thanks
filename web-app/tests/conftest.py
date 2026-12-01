@@ -2,6 +2,9 @@
 
 import pytest
 from app import app, db
+import gridfs
+import mongomock.gridfs
+import app as app_module
 
 
 @pytest.fixture(name="client")
@@ -27,10 +30,7 @@ def user_id_fixture(client):
 
 @pytest.fixture
 def audio_fs(monkeypatch):
-    import gridfs
-    import mongomock.gridfs
-    import app as app_module
-
+    """sets up fake audio storage for tests"""
     mongomock.gridfs.enable_gridfs_integration()
 
     fs = gridfs.GridFS(db)

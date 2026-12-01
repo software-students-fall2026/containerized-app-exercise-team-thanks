@@ -1,8 +1,11 @@
+"""tests for original audio playback"""
+
 from bson import ObjectId
 from app import app, db
 
-def test_audio_required_login():
 
+def test_audio_required_login():
+    """checks if login is needed for audio"""
     response=app.test_client().get(
         f"/sounds/{ObjectId()}/audio"
 
@@ -11,20 +14,23 @@ def test_audio_required_login():
 
 
 def test_audio_invalid_id(client):
+    """checks what happens with an invalid id"""
     response = client.get("/sounds/invalid-id/audio")
 
     assert response.status_code == 404
 
 
 def test_audio_sound_not_found(client):
+    """checks when the sound doesnt exist"""
     sound_id = ObjectId()
 
     response = client.get(f"/sounds/{sound_id}/audio")
 
     assert response.status_code == 404
 
-def test_audio_missing_file(client, user_id):
 
+def test_audio_missing_file(client, user_id):
+    """checks when the audio file is missing"""
     sound_id = ObjectId()
 
     db.sounds.insert_one({
@@ -37,7 +43,9 @@ def test_audio_missing_file(client, user_id):
 
     assert response.status_code == 404
 
+
 def test_audio_other_user(client):
+    """checks if another user can access the audio"""
     sound_id = ObjectId()
 
     db.sounds.insert_one({
@@ -51,7 +59,9 @@ def test_audio_other_user(client):
 
     assert response.status_code == 404
 
+
 def test_audio_playback_success(client, user_id, audio_fs):
+    """checks if audio plays correctly"""
     fs = audio_fs
     sound_id = ObjectId()
     audio_data = b"fake wav audio data"
@@ -73,6 +83,7 @@ def test_audio_playback_success(client, user_id, audio_fs):
 
 
 def test_audio_playback_default_format(client, user_id, audio_fs):
+    """checks audio when theres no file format"""
     fs = audio_fs
     sound_id = ObjectId()
     audio_data = b"audio without content type"
