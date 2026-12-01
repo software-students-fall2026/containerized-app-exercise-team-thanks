@@ -9,6 +9,11 @@ import numpy as np
 import main
 
 
+def stop_worker(_seconds):
+    """Stop the worker after one processing cycle."""
+    raise KeyboardInterrupt
+
+
 def test_connect_to_database(monkeypatch):
     """Test that the client connects to the TACTILE database."""
     monkeypatch.setattr("main.pymongo.MongoClient", mongomock.MongoClient)
@@ -28,7 +33,13 @@ def test_main_without_audio_file(monkeypatch, capsys):
 
     client = mongomock.MongoClient()
     database = client["tactile"]
-    database.sounds.insert_one({"name": "Paper Crinkle"})
+    database.sounds.insert_one(
+        {
+            "name": "Paper Crinkle",
+            "audio_file_id": None,
+            "processing_status": "pending",
+        }
+    )
 
     monkeypatch.setattr(
         main,
@@ -36,13 +47,14 @@ def test_main_without_audio_file(monkeypatch, capsys):
         lambda: (client, database),
     )
 
+    monkeypatch.setattr(main.time, "sleep", stop_worker)
+
     main.main()
 
     output = capsys.readouterr().out
 
-    assert "Found sound: Paper Crinkle" in output
+    assert "Found pending sound: Paper Crinkle" in output
     assert "No audio file associated with this sound." in output
-    assert "Connected to MongoDB database: tactile" in output
 
 
 def test_get_audio_analysis():
@@ -105,6 +117,7 @@ def test_main_processes_audio_file(monkeypatch):
             "audio_file_id": "fake-audio-id",
             "instrument": "percussion",
             "genre": "ambient",
+            "processing_status": "pending",
         }
     )
 
@@ -130,9 +143,10 @@ def test_main_processes_audio_file(monkeypatch):
     monkeypatch.setattr(main.gridfs, "GridFS", lambda _database: fake_gridfs)
     monkeypatch.setattr(main.librosa, "load", lambda *args, **kwargs: (audio, 22050))
     monkeypatch.setattr(main, "analyze_audio", lambda *args: analysis)
-    monkeypatch.setattr(main, "transform_audio", lambda *args: audio)
+    monkeypatch.setattr(main, "transform_audio", lambda *args, **kwargs: audio)
     monkeypatch.setattr(main, "apply_genre", lambda *args: audio)
     monkeypatch.setattr(main, "save_transformed_audio", lambda *args: None)
+    monkeypatch.setattr(main.time, "sleep", stop_worker)
 
     main.main()
 
