@@ -1,16 +1,12 @@
 from bson import ObjectId
 from app import app, db
 
-
-
-
 def test_audio_required_login():
 
     response=app.test_client().get(
         f"/sounds/{ObjectId()}/audio"
 
     )
-
     assert response.status_code==302
 
 
@@ -58,49 +54,40 @@ def test_audio_other_user(client):
 def test_audio_playback_success(client, user_id, audio_fs):
     fs = audio_fs
     sound_id = ObjectId()
-
     audio_data = b"fake wav audio data"
 
-    file_id = fs.put(
-        audio_data, content_type="audio/wav"
-        )
+    file_id = fs.put(audio_data, content_type="audio/wav")
 
     db.sounds.insert_one({
         "_id": sound_id,
         "user_id": user_id,
         "name": "Test Audio",
         "audio_file_id": file_id,
-        })
+    })
 
-    try:
-        response = client.get(f"/sounds/{sound_id}/audio")
-        assert response.status_code == 200
-        assert response.data == audio_data
-        assert response.mimetype == "audio/wav"
-    finally:
-        fs.delete(file_id)
-        
+    response = client.get(f"/sounds/{sound_id}/audio")
+
+    assert response.status_code == 200
+    assert response.mimetype == "audio/wav"
+    assert response.data == audio_data
+
 
 def test_audio_playback_default_format(client, user_id, audio_fs):
     fs = audio_fs
-
     sound_id = ObjectId()
     audio_data = b"audio without content type"
 
     file_id = fs.put(audio_data)
+
     db.sounds.insert_one({
         "_id": sound_id,
         "user_id": user_id,
         "name": "Audio Without Format",
         "audio_file_id": file_id,
-        })
+    })
 
-    try:
-        response = client.get(f"/sounds/{sound_id}/audio")
+    response = client.get(f"/sounds/{sound_id}/audio")
 
-        assert response.status_code == 200
-        assert response.data == audio_data
-        assert response.mimetype == "application/octet-stream"
-    finally:
-        fs.delete(file_id)
-        
+    assert response.status_code == 200
+    assert response.data == audio_data
+    assert response.mimetype == "application/octet-stream"

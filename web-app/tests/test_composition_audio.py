@@ -52,50 +52,39 @@ def test_composition_audio_playback_success(client, user_id, audio_fs):
     fs = audio_fs
     composition_id = ObjectId()
     audio_data = b"composition wav audio"
-    file_id = None
 
-    try:
-        file_id = fs.put(audio_data, content_type="audio/wav")
+    file_id = fs.put(audio_data, content_type="audio/wav")
 
-        db.compositions.insert_one({
-            "_id": composition_id,
-            "user_id": user_id,
-            "name": "Finished Composition",
-            "composition_audio_file_id": file_id,
-        })
+    db.compositions.insert_one({
+        "_id": composition_id,
+        "user_id": user_id,
+        "name": "Finished Composition",
+        "composition_audio_file_id": file_id,
+    })
 
-        response = client.get(f"/compositions/{composition_id}/audio")
+    response = client.get(f"/compositions/{composition_id}/audio")
 
-        assert response.status_code == 200
-        assert response.data == audio_data
-        assert response.mimetype == "audio/wav"
-    finally:
-        if file_id is not None:
-            fs.delete(file_id)
+    assert response.status_code == 200
+    assert response.data == audio_data
+    assert response.mimetype == "audio/wav"
 
 
 def test_composition_audio_default_format(client, user_id, audio_fs):
     fs = audio_fs
     composition_id = ObjectId()
     audio_data = b"composition without format"
-    file_id = None
 
-    try:
-        file_id = fs.put(audio_data)
+    file_id = fs.put(audio_data)
 
-        db.compositions.insert_one({
-            "_id": composition_id,
-            "user_id": user_id,
-            "name": "Composition No Format",
-            "composition_audio_file_id": file_id,
-        })
+    db.compositions.insert_one({
+        "_id": composition_id,
+        "user_id": user_id,
+        "name": "Composition No Format",
+        "composition_audio_file_id": file_id,
+    })
 
-        response = client.get(f"/compositions/{composition_id}/audio")
+    response = client.get(f"/compositions/{composition_id}/audio")
 
-        assert response.status_code == 200
-        assert response.data == audio_data
-        assert response.mimetype == "audio/wav"
-    finally:
-        if file_id is not None:
-            fs.delete(file_id)
-        
+    assert response.status_code == 200
+    assert response.data == audio_data
+    assert response.mimetype == "audio/wav"

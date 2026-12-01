@@ -36,4 +36,6 @@ def audio_fs(monkeypatch):
     fs = gridfs.GridFS(db)
     monkeypatch.setattr(app_module, "fs", fs)
 
-    return fs
+    yield fs
+    db.fs.files.delete_many({})
+    db.fs.chunks.delete_many({})
