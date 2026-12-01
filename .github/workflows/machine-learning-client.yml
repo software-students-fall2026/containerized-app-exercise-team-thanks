@@ -14,10 +14,10 @@ jobs:
         working-directory: machine-learning-client
     steps:
       - name: Checkout repo
-      - uses: actions/checkout@v4
+        uses: actions/checkout@v4
         
       - name: Set up Python
-      - uses: actions/setup-python@v4
+        uses: actions/setup-python@v4
         with:
           python-version: "3.10"
 
@@ -28,7 +28,7 @@ jobs:
           pipenv sync --dev --python $(which python)
 
       - name: Run tests
-        run: pipenv run pytest --cov=. --cov-report=term-missing --cov-fail-under=80
+        run: pipenv run python -m pytest --cov=. --cov-report=term-missing --cov-fail-under=80
         
       - name: Build Docker
         run: docker build -t machine-learning-client .
