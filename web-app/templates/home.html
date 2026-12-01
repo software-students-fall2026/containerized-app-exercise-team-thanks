@@ -2,11 +2,31 @@
 
 {% block title %}Home · Tactile{% endblock %}
 
-{% block content %}
-<h1 class="white">Welcome {{ username }}!</h1>
-<p class="subtitle">Your material orchestra · {{ sounds | length }} sounds</p>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}">
+{% endblock %}
 
-<a class="btn" href="{{ url_for('add_sound') }}">Add Sound</a>
+{% block content %}
+<p class="section-label">YOUR WORKSPACE</p>
+<h1 class="studio-title">The Studio.</h1>
+<p class="subtitle">Welcome {{ username }}! A space for material exploration and sound.</p>
+
+<section class="studio-banner">
+    <div class="banner-content">
+        <h2>Turn matter into music.</h2>
+        <p>Capture everyday sounds and transform them into music.</p>
+        <a class="btn" href="{{ url_for('add_sound') }}">+ Add Sound</a>
+    </div>
+    <img
+        src="{{ url_for('static', filename='chrome.png') }}"
+        alt="Abstract metallic sculpture"
+    >
+</section>
+
+<div class="sounds-heading">
+    <h2>Your Sounds</h2>
+    <p class="subtitle">{{ sounds | length }} recorded sounds</p>
+</div>
 
 {% if sounds %}
 <form id="composition-form" method="POST"
