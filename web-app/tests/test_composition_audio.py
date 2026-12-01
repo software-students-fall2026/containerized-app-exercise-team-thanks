@@ -133,4 +133,4 @@ def test_composition_audio_default_format(client, user_id):
             fs.delete(file_id)
         app_module.fs = original_fs
 
-        
+
