@@ -6,9 +6,7 @@ from app import app, db
 
 def test_transformed_audio_requires_login():
     """checks if login is needed for transformed audio"""
-    response = app.test_client().get(
-        f"/sounds/{ObjectId()}/transformed-audio"
-    )
+    response = app.test_client().get(f"/sounds/{ObjectId()}/transformed-audio")
     assert response.status_code == 302
 
 
@@ -33,12 +31,14 @@ def test_transformed_audio_playback_success(client, user_id, audio_fs):
 
     file_id = fs.put(audio_data, content_type="audio/wav")
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Edited Sound",
-        "transformed_audio_file_id": file_id,
-    })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Edited Sound",
+            "transformed_audio_file_id": file_id,
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/transformed-audio")
 
@@ -55,12 +55,14 @@ def test_transformed_audio_default_format(client, user_id, audio_fs):
 
     file_id = fs.put(audio_data)
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Edited Audio No Format",
-        "transformed_audio_file_id": file_id,
-    })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Edited Audio No Format",
+            "transformed_audio_file_id": file_id,
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/transformed-audio")
 
@@ -73,12 +75,14 @@ def test_transformed_audio_missing_file(client, user_id):
     """checks when the transformed audio file is missing"""
     sound_id = ObjectId()
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Untransformed Sound",
-        "transformed_audio_file_id": None,
-    })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Untransformed Sound",
+            "transformed_audio_file_id": None,
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/transformed-audio")
     assert response.status_code == 404

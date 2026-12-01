@@ -28,6 +28,7 @@ def user_id_fixture(client):
     assert client
     return str(db.users.find_one({"username": "ben"})["_id"])
 
+
 @pytest.fixture
 def audio_fs(monkeypatch):
     """sets up fake audio storage for tests"""

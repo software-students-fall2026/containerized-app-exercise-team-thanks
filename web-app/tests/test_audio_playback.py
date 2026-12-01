@@ -6,11 +6,8 @@ from app import app, db
 
 def test_audio_required_login():
     """checks if login is needed for audio"""
-    response=app.test_client().get(
-        f"/sounds/{ObjectId()}/audio"
-
-    )
-    assert response.status_code==302
+    response = app.test_client().get(f"/sounds/{ObjectId()}/audio")
+    assert response.status_code == 302
 
 
 def test_audio_invalid_id(client):
@@ -33,12 +30,14 @@ def test_audio_missing_file(client, user_id):
     """checks when the audio file is missing"""
     sound_id = ObjectId()
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Test Sound",
-        "audio_file_id": None,
-        })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Test Sound",
+            "audio_file_id": None,
+        }
+    )
     response = client.get(f"/sounds/{sound_id}/audio")
 
     assert response.status_code == 404
@@ -48,12 +47,14 @@ def test_audio_other_user(client):
     """checks if another user can access the audio"""
     sound_id = ObjectId()
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": str(ObjectId()),
-        "name": "Private Sound",
-        "audio_file_id": ObjectId(),
-        })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": str(ObjectId()),
+            "name": "Private Sound",
+            "audio_file_id": ObjectId(),
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/audio")
 
@@ -68,12 +69,14 @@ def test_audio_playback_success(client, user_id, audio_fs):
 
     file_id = fs.put(audio_data, content_type="audio/wav")
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Test Audio",
-        "audio_file_id": file_id,
-    })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Test Audio",
+            "audio_file_id": file_id,
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/audio")
 
@@ -90,12 +93,14 @@ def test_audio_playback_default_format(client, user_id, audio_fs):
 
     file_id = fs.put(audio_data)
 
-    db.sounds.insert_one({
-        "_id": sound_id,
-        "user_id": user_id,
-        "name": "Audio Without Format",
-        "audio_file_id": file_id,
-    })
+    db.sounds.insert_one(
+        {
+            "_id": sound_id,
+            "user_id": user_id,
+            "name": "Audio Without Format",
+            "audio_file_id": file_id,
+        }
+    )
 
     response = client.get(f"/sounds/{sound_id}/audio")
 
