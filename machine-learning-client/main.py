@@ -11,6 +11,24 @@ import numpy as np
 import pymongo
 import soundfile as sf
 
+from audio_helpers import (
+    create_melody,
+    create_bass,
+    create_percussion,
+    create_atmosphere,
+)
+
+PROCESSING_ERRORS = (
+    ValueError,
+    TypeError,
+    KeyError,
+    OSError,
+    RuntimeError,
+    pymongo.errors.PyMongoError,
+    gridfs.errors.NoFile,
+    sf.LibsndfileError,
+)
+
 
 def connect_to_database():
     """Connect to the TACTILE MongoDB database."""
@@ -100,159 +118,34 @@ def transform_audio(
     """Transform everyday sounds into musical instrument sounds."""
 
     if instrument == "percussion":
-        if onset_times is None:
-            onset_times = detect_transients(audio, sample_rate)
-
-        samples = extract_percussion_samples(audio, sample_rate, onset_times)
-
-        if not samples:
-            return audio
-
-        # Use the detected BPM to create a sixteenth-note grid.
-        bpm = max(float(bpm), 1)
-        beat_duration = 60 / bpm
-        step_duration = beat_duration / 4
-
-        sample_times = [onset_time for _, onset_time in samples]
-
-        # Quantize each detected tap to the nearest sixteenth note.
-        quantized_times = [
-            round(onset_time / step_duration) * step_duration
-            for onset_time in sample_times
-        ]
-
-        sample_length = max(len(sample) for sample, _ in samples)
-
-        composition_length = max(
-            len(audio), int((max(quantized_times) * sample_rate) + sample_length)
+        transformed_audio = create_percussion(
+            audio,
+            sample_rate,
+            onset_times,
+            bpm,
         )
-
-        composition = np.zeros(composition_length)
-
-        # Give each detected tap its own position and character.
-        for index, (sample, onset_time) in enumerate(samples):
-            position = int(quantized_times[index] * sample_rate)
-
-            pitch = [0, 1, -1, 2, 0, -1][index % 6]
-
-            sample = librosa.effects.pitch_shift(sample, sr=sample_rate, n_steps=pitch)
-
-            # Create musical accents based on beat position.
-            step_index = int(round(quantized_times[index] / step_duration))
-
-            beat_in_bar = (step_index // 4) % 4
-            subdivision = step_index % 4
-
-            if subdivision == 0:
-                velocity = 1.0 if beat_in_bar in (0, 2) else 0.82
-            elif subdivision == 2:
-                velocity = 0.58
-            else:
-                velocity = 0.42
-
-            sample = sample * velocity
-            end = min(position + len(sample), len(composition))
-            composition[position:end] += sample[: end - position]
-            # Add a quiet, pitched-down layer on strong beats.
-            if subdivision == 0 and beat_in_bar in (0, 2):
-                low_layer = librosa.effects.pitch_shift(
-                    sample, sr=sample_rate, n_steps=-12
-                )
-
-                low_layer = low_layer * 0.25
-
-                low_end = min(position + len(low_layer), len(composition))
-                composition[position:low_end] += low_layer[: low_end - position]
-
-        transformed_audio = composition
 
     elif instrument == "bass":
-        # Extract the sustained, harmonic body of the recording.
-        harmonic = librosa.effects.harmonic(audio, margin=3.0)
-
-        # Shift the harmonic material down one octave.
-        bass = librosa.effects.pitch_shift(harmonic, sr=sample_rate, n_steps=-12)
-
-        # Add warmth and control the peaks.
-        bass = np.tanh(bass * 1.5)
-
-        # Preserve a little of the original material texture.
-        original = librosa.util.fix_length(audio, size=len(bass))
-        transformed_audio = bass + (0.15 * original)
-
-    elif instrument == "melody":
-        # Detect pitches in the uploaded recording
-        pitches, voiced_flags, voiced_probs = librosa.pyin(
+        transformed_audio = create_bass(
             audio,
-            fmin=librosa.note_to_hz("C2"),
-            fmax=librosa.note_to_hz("C6"),
-            sr=sample_rate,
+            sample_rate,
+            bpm,
         )
 
-        # Keep only pitches that Librosa considers reliable
-        stable_pitches = pitches[voiced_flags & (voiced_probs > 0.7)]
-
-        # Use the median detected pitch as the root note
-        if len(stable_pitches) > 0:
-            base_frequency = float(np.median(stable_pitches))
-        else:
-            # Fallback if the recording has no identifiable pitch
-            base_frequency = librosa.note_to_hz("A3")
-
-        bpm = np.clip(float(bpm), 60, 160)
-        note_length = int(sample_rate * (60 / bpm) / 2)
-
-        # Build a melody using intervals from the detected root note
-        notes = [0, 3, 5, 7, 10, 7, 5, 3]
-
-        melody_parts = []
-
-        number_of_notes = max(8, int(np.ceil(len(audio) / note_length)))
-
-        for i in range(number_of_notes):
-            semitones = notes[i % len(notes)]
-
-            frequency = base_frequency * (2 ** (semitones / 12))
-
-            t = np.arange(note_length) / sample_rate
-
-            note = (
-                0.65 * np.sin(2 * np.pi * frequency * t)
-                + 0.23 * np.sin(2 * np.pi * frequency * 2 * t)
-                + 0.12 * np.sin(2 * np.pi * frequency * 3 * t)
-            )
-
-            # Smooth the beginning and end of each note
-            envelope = np.ones(note_length)
-            attack_length = int(sample_rate * 0.02)
-            release_length = int(sample_rate * 0.08)
-
-            envelope[:attack_length] = np.linspace(0, 1, attack_length)
-            envelope[-release_length:] = np.linspace(1, 0, release_length)
-
-            note *= envelope
-
-            # Add a quiet layer of the original recording
-            start = (i * note_length) % len(audio)
-            texture = audio[start : start + note_length]
-            texture = librosa.util.fix_length(texture, size=note_length)
-
-            note += 0.08 * texture
-            melody_parts.append(note)
-
-        transformed_audio = np.concatenate(melody_parts)
+    elif instrument == "melody":
+        transformed_audio = create_melody(
+            audio,
+            onset_times or [],
+            sr=sample_rate,
+            bpm=bpm,
+        )
 
     elif instrument == "atmosphere":
-        # extract tonal elements
-        atmosphere = librosa.effects.harmonic(audio, margin=3.0)
-
-        # stretch sound
-        atmosphere = librosa.effects.time_stretch(atmosphere, rate=0.85)
-
-        # preserve original texture
-        original = librosa.util.fix_length(audio, size=len(atmosphere))
-
-        transformed_audio = (0.75 * atmosphere) + (0.25 * original)
+        transformed_audio = create_atmosphere(
+            audio,
+            sample_rate,
+            onset_times,
+        )
 
     else:
         transformed_audio = audio
@@ -394,9 +287,7 @@ def process_composition(database, fs, composition):
 
         audio_file = fs.get(sound["transformed_audio_file_id"])
 
-        audio, sample_rate = librosa.load(
-            io.BytesIO(audio_file.read()), sr=22050, mono=True
-        )
+        audio, _ = librosa.load(io.BytesIO(audio_file.read()), sr=22050, mono=True)
 
         audio_tracks.append(audio)
 
@@ -460,7 +351,7 @@ def main():
                         {"_id": sound["_id"]},
                         {"$set": {"processing_status": "completed"}},
                     )
-                except Exception as error:
+                except PROCESSING_ERRORS as error:
                     print(f"Error processing {sound['name']}: {error}")
 
                     database.sounds.update_one(
@@ -480,7 +371,7 @@ def main():
                 try:
                     process_composition(database, fs, composition)
 
-                except Exception as error:
+                except PROCESSING_ERRORS as error:
                     print(f"Error processing composition: {error}")
 
                     database.compositions.update_one(
