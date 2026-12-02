@@ -1,15 +1,25 @@
 {% extends "base.html" %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='composition.css')}}">
+{% endblock %}
+
 {% block title %}{{ composition.name }} · Tactile{% endblock %}
+{% block body_class %}composition-page{% endblock %}
 
 {% block content %}
-<a href="{{ url_for('home') }}">← Back to Home</a>
+<a href="{{ url_for('home') }}" class="composition-back">← Back to Studio</a>
 
-<h1 class="white">{{ composition.name }}</h1>
-<p class="subtitle">Your material orchestra</p>
+<section class="composition-header">
+    <p class="composition-label">YOUR COMPOSITION</p>
+    <h1>{{ composition.name }}</h1>
+    <p class="composition-subtitle">Your material orchestra</p>
+</section>
 
-{% if composition.processing_status == "completed" %}
+<section class="composition-card">
+    {% if composition.processing_status == "completed" %}
     <h2>Your composition is ready</h2>
+    <p>Listen to the sounds you've brought together.</p>
 
     <audio controls>
         <source
@@ -20,10 +30,14 @@
     </audio>
 
 {% elif composition.processing_status == "failed" %}
+    <h2>Something went wrong</h2>
     <p>Something went wrong while creating your composition.</p>
 
 {% else %}
-    <p>Your composition is being created. Refresh this page in a few seconds.</p>
+    <h2>Your composition is being created. </h2>
+    <p> Refresh this page in a few seconds.</p>
 {% endif %}
+</section>
+
 
 {% endblock %}
