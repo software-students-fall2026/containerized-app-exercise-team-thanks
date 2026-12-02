@@ -1,0 +1,117 @@
+.composition-page {
+    margin: 0;
+    background-color: #f4f1e8;
+    color: #191919;
+    font-family: Arial, sans-serif;
+}
+
+.composition-page .navbar {
+    background-color: #f4f1e8;
+    padding: 24px 6%;
+    border-bottom: 1px solid #d6d3c8;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.composition-page .navbar a {
+    color: #191919;
+    text-decoration: none;
+}
+
+.composition-page .navbar .brand {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+
+.composition-page .navbar form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.composition-page .navbar input {
+    padding: 13px 15px;
+    background-color: #faf8f2;
+    border: 1px solid #d6d3c8;
+    border-radius: 30px;
+    font-size: 15px;
+}
+
+.composition-page .navbar button {
+    background-color: #596442;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 22px;
+    cursor: pointer;
+}
+
+.composition-page .navbar button:hover {
+    background-color: #454f32;
+}
+
+.composition-page .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 6% 80px;
+}
+
+.composition-back {
+    color: #596442;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.composition-back:hover {
+    text-decoration: underline;
+}
+
+.composition-header {
+    margin: 40px 0 32px;
+}
+
+.composition-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #68685f;
+}
+
+.composition-header h1 {
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 500;
+    letter-spacing: -3px;
+    margin: 14px 0;
+}
+
+.composition-subtitle {
+    color: #68685f;
+    font-size: 15px;
+}
+
+.composition-card {
+    background-color: #faf8f2;
+    border: 1px solid #d6d3c8;
+    border-radius: 8px;
+    padding: 32px;
+    max-width: 720px;
+}
+
+.composition-card h2 {
+    font-size: 24px;
+    font-weight: 500;
+    margin: 0 0 12px;
+}
+
+.composition-card p {
+    font-size: 14px;
+    color: #68685f;
+    line-height: 1.6;
+}
+
+.composition-card audio {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    margin-top: 24px;
+}
